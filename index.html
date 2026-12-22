@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Prophecy Card Auto by Rainy</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: #0d1018;
+      color: #f1f5f9;
+      font: 15px/1.45 system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #161a26;
+      border: 1px solid #2e364d;
+      border-radius: 16px;
+      padding: 20px 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+    .head { text-align: center; margin-bottom: 14px; }
+    .head h1 { margin: 0; font-size: 20px; color: #fbbf24; }
+    .head .sub { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+    .warn {
+      display: none;
+      background: rgba(234, 88, 12, 0.16);
+      border: 1px solid #ea580c;
+      color: #fdba74;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0f121b;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .tab {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab.active { background: #2563eb; color: #fff; }
+    .pane { display: none; }
+    .pane.active { display: block; }
+    .big-btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      text-decoration: none;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .btn-green { background: #16a34a; }
+    .btn-green:active { background: #15803d; }
+    .btn-drag {
+      background: linear-gradient(135deg, #16a34a, #2563eb);
+      cursor: grab;
+      user-select: none;
+    }
+    .btn-drag:active { cursor: grabbing; }
+    .btn-site {
+      background: #263047;
+      border: 1px solid #3c4b6e;
+      font-size: 14px;
+      padding: 11px 14px;
+      margin-top: 12px;
+      margin-bottom: 0;
+    }
+    .drag-note {
+      text-align: center;
+      font-size: 13px;
+      color: #fde047;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+    .step-list { display: flex; flex-direction: column; gap: 8px; }
+    .step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: #10131d;
+      border: 1px solid #242b3d;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+    }
+    .num {
+      flex: 0 0 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #2563eb;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step b { color: #fff; }
+    .msg {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: #4ade80;
+      min-height: 20px;
+      margin-bottom: 8px;
+    }
+    .code-preview {
+      background: #0b0d14;
+      border: 1px solid #242b3d;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-family: Consolas, monospace;
+      font-size: 11px;
+      color: #93c5fd;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <h1>Prophecy Card Auto</h1>
+      <div class="sub">by Rainy</div>
+    </div>
+
+    <div id="file-warn" class="warn">
+      Файл открыт локально с ПК. Залей <b>index.html</b> и <b>app.js</b> на GitHub Pages и открывай уже ссылку https://...
+    </div>
+
+    <div class="tabs">
+      <button id="tab-mob" class="tab" type="button">📱 Телефон</button>
+      <button id="tab-pc" class="tab" type="button">💻 Компьютер</button>
+    </div>
+
+    <!-- ТЕЛЕФОН -->
+    <div id="pane-mob" class="pane">
+      <button id="copy-btn" class="big-btn btn-green" type="button">📋 Скопировать короткую закладку</button>
+      <div id="msg-mob" class="msg"></div>
+      <div id="code-preview" class="code-preview"></div>
+      <div class="step-list">
+        <div class="step"><div class="num">1</div><div>Нажми зелёную кнопку <b>«Скопировать короткую закладку»</b> выше.</div></div>
+        <div class="step"><div class="num">2</div><div>Сохрани любую страницу в <b>Закладки</b> → открой её <b>Изменить</b> → назови <b>Rainy</b>, а в поле адреса <b>вставь скопированное</b> и сохрани.</div></div>
+        <div class="step"><div class="num">3</div><div>Открой сайт ивента (кнопка ниже) в <b>Chrome / Safari</b>, нажми на строку адреса, напиши <b>Rainy</b> и тапни по закладке со звёздочкой ⭐ (не жми Enter!).</div></div>
+      </div>
+    </div>
+
+    <!-- КОМПЬЮТЕР -->
+    <div id="pane-pc" class="pane">
+      <a id="bm-link" class="big-btn btn-drag" href="#">⚡ Prophecy Auto by Rainy</a>
+      <div class="drag-note">↑ Зажми кнопку и перетащи вверх на панель закладок ↑</div>
+      <div id="msg-pc" class="msg"></div>
+      <div class="step-list">
+        <div class="step"><div class="num">1</div><div>Нет панели закладок сверху? Нажми <b>Ctrl + Shift + B</b>.</div></div>
+        <div class="step"><div class="num">2</div><div>Перетащи цветную кнопку выше прямо на эту панель.</div></div>
+        <div class="step"><div class="num">3</div><div>Открой сайт ивента (кнопка ниже) и <b>нажми на закладку</b>.</div></div>
+      </div>
+    </div>
+
+    <a class="big-btn btn-site" href="https://mh.igg.com/event/prophecy_card/" target="_blank" rel="noopener">🌐 Открыть сайт ивента</a>
+  </div>
+
+  <script>
+    const appUrl = new URL('app.js', location.href).href;
+    const shortBookmarklet = "javascript:(()=>{var s=document.createElement('script');s.src='" + appUrl + "?t='+Date.now();document.head.appendChild(s)})()";
+
+    const tabMob = document.getElementById('tab-mob');
+    const tabPc = document.getElementById('tab-pc');
+    const paneMob = document.getElementById('pane-mob');
+    const panePc = document.getElementById('pane-pc');
+    const link = document.getElementById('bm-link');
+    const copyBtn = document.getElementById('copy-btn');
+    const msgMob = document.getElementById('msg-mob');
+    const msgPc = document.getElementById('msg-pc');
+    const preview = document.getElementById('code-preview');
+
+    link.setAttribute('href', shortBookmarklet);
+    preview.textContent = shortBookmarklet;
+
+    if (location.protocol === 'file:') {
+      document.getElementById('file-warn').style.display = 'block';
+    }
+
+    function setTab(mode) {
+      const isMob = mode === 'mob';
+      tabMob.classList.toggle('active', isMob);
+      paneMob.classList.toggle('active', isMob);
+      tabPc.classList.toggle('active', !isMob);
+      panePc.classList.toggle('active', !isMob);
+    }
+
+    tabMob.onclick = () => setTab('mob');
+    tabPc.onclick = () => setTab('pc');
+
+    const isMobileDevice = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth < 700;
+    setTab(isMobileDevice ? 'mob' : 'pc');
+
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      msgPc.style.color = '#facc15';
+      msgPc.textContent = 'Не нажимай здесь — перетащи кнопку вверх на панель закладок!';
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(shortBookmarklet);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = shortBookmarklet;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyBtn.textContent = '✅ Скопировано!';
+      msgMob.style.color = '#4ade80';
+      msgMob.textContent = 'Готово! Вставь эту короткую строчку в адрес закладки «Rainy».';
+    });
+  </script>
+</body>
+</html>
