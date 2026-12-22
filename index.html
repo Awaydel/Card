@@ -148,41 +148,59 @@
   <div class="card">
     <div class="head">
       <h1>Prophecy Card Auto</h1>
-      <div class="sub">by Rainy</div>
+      <div class="sub">by Rainy · v1.3.0</div>
     </div>
 
     <div id="file-warn" class="warn">
       Файл открыт локально с ПК. Залей <b>index.html</b> и <b>app.js</b> на GitHub Pages и открывай уже ссылку https://...
     </div>
 
-    <div class="tabs">
-      <button id="tab-mob" class="tab" type="button">📱 Телефон</button>
-      <button id="tab-pc" class="tab" type="button">💻 Компьютер</button>
-    </div>
-
-    <!-- ТЕЛЕФОН -->
-    <div id="pane-mob" class="pane">
-      <button id="copy-btn" class="big-btn btn-green" type="button">📋 Скопировать короткую закладку</button>
-      <div id="msg-mob" class="msg"></div>
-      <div id="code-preview" class="code-preview"></div>
-      <div class="step-list">
-        <div class="step"><div class="num">1</div><div>Нажми зелёную кнопку <b>«Скопировать короткую закладку»</b> выше.</div></div>
-        <div class="step"><div class="num">2</div><div>Сохрани любую страницу в <b>Закладки</b> → открой её <b>Изменить</b> → назови <b>DRainy</b>, а в поле адреса <b>вставь скопированное</b> и сохрани.</div></div>
-        <div class="step"><div class="num">3</div><div>Открой сайт ивента (кнопка ниже) в <b>Chrome / Safari</b>, нажми на строку адреса, напиши <b>DRainy</b> и тапни по закладке со звёздочкой ⭐ (не жми Enter!).</div></div>
+    <!-- ГЛАВНОЕ: Скачать готовые приложения в 1 клик -->
+    <div style="background:#10131d;border:1px solid #2b3550;border-radius:12px;padding:12px;margin-bottom:14px;">
+      <div style="text-align:center;font-size:13px;font-weight:700;color:#e2e8f0;margin-bottom:10px;">⚡ Скачать приложение (просто открыл и работает)</div>
+      <a class="big-btn btn-green" style="margin-bottom:8px;" href="https://github.com/Awaydel/Card/releases/latest/download/ProphecyCardAuto_by_Rainy.apk">📱 Скачать на Android (.apk · 140 КБ)</a>
+      <a class="big-btn" style="background:#2563eb;margin-bottom:6px;" href="https://github.com/Awaydel/Card/releases/latest/download/ProphecyCardAuto_by_Rainy.exe">💻 Скачать на ПК Windows (.exe)</a>
+      <div style="font-size:11.5px;color:#94a3b8;text-align:center;line-height:1.35;">
+        Открывает сайт ивента сразу со встроенной панелью.<br/>
+        На ПК при 1-м запуске: <b>Подробнее → Выполнить в любом случае</b>.
       </div>
     </div>
 
-    <!-- КОМПЬЮТЕР -->
-    <div id="pane-pc" class="pane">
-      <a id="bm-link" class="big-btn btn-drag" href="#">⚡ Prophecy Auto by Rainy</a>
-      <div class="drag-note">↑ Зажми кнопку и перетащи вверх на панель закладок ↑</div>
-      <div id="msg-pc" class="msg"></div>
-      <div class="step-list">
-        <div class="step"><div class="num">1</div><div>Нет панели закладок сверху? Нажми <b>Ctrl + Shift + B</b>.</div></div>
-        <div class="step"><div class="num">2</div><div>Перетащи цветную кнопку выше прямо на эту панель.</div></div>
-        <div class="step"><div class="num">3</div><div>Открой сайт ивента (кнопка ниже) и <b>нажми на закладку</b>.</div></div>
+    <details style="background:#10131d;border:1px solid #242b3d;border-radius:12px;padding:10px 12px;margin-bottom:10px;">
+      <summary style="cursor:pointer;font-size:13px;font-weight:600;color:#cbd5e1;list-style:none;text-align:center;">
+        🔖 Или запустить через закладку «DRainy» (iPhone / без установки) ▾
+      </summary>
+      <div style="margin-top:12px;">
+        <div class="tabs">
+          <button id="tab-mob" class="tab" type="button">📱 Телефон</button>
+          <button id="tab-pc" class="tab" type="button">💻 Компьютер</button>
+        </div>
+
+        <!-- ТЕЛЕФОН -->
+        <div id="pane-mob" class="pane">
+          <button id="copy-btn" class="big-btn btn-green" type="button">📋 Скопировать короткую закладку</button>
+          <div id="msg-mob" class="msg"></div>
+          <div id="code-preview" class="code-preview"></div>
+          <div class="step-list">
+            <div class="step"><div class="num">1</div><div>Нажми зелёную кнопку <b>«Скопировать короткую закладку»</b> выше.</div></div>
+            <div class="step"><div class="num">2</div><div>Сохрани любую страницу в <b>Закладки</b> → открой её <b>Изменить</b> → назови <b>DRainy</b>, а в поле адреса <b>вставь скопированное</b> и сохрани.</div></div>
+            <div class="step"><div class="num">3</div><div>Открой сайт ивента (кнопка ниже) в <b>Chrome / Safari</b>, нажми на строку адреса, напиши <b>DRainy</b> и тапни по закладке со звёздочкой ⭐ (не жми Enter!).</div></div>
+          </div>
+        </div>
+
+        <!-- КОМПЬЮТЕР -->
+        <div id="pane-pc" class="pane">
+          <a id="bm-link" class="big-btn btn-drag" href="#">⚡ Prophecy Auto by Rainy</a>
+          <div class="drag-note">↑ Зажми кнопку и перетащи вверх на панель закладок ↑</div>
+          <div id="msg-pc" class="msg"></div>
+          <div class="step-list">
+            <div class="step"><div class="num">1</div><div>Нет панели закладок сверху? Нажми <b>Ctrl + Shift + B</b>.</div></div>
+            <div class="step"><div class="num">2</div><div>Перетащи цветную кнопку выше прямо на эту панель.</div></div>
+            <div class="step"><div class="num">3</div><div>Открой сайт ивента (кнопка ниже) и <b>нажми на закладку</b>.</div></div>
+          </div>
+        </div>
       </div>
-    </div>
+    </details>
 
     <a class="big-btn btn-site" href="https://mh.igg.com/event/prophecy_card/" target="_blank" rel="noopener">🌐 Открыть сайт ивента</a>
   </div>
