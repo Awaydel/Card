@@ -485,6 +485,21 @@
     }
     .mh-acc-badge.active { background: rgba(212, 150, 44, 0.26); color: #7c4b07; }
     .mh-acc-badge.maxed { background: rgba(45, 138, 45, 0.18); color: #1f6b21; }
+    .mh-acc-badge.main { background: linear-gradient(180deg, #f8d474, #dba034); color: #2d1604; border: 1px solid #9c6410; }
+    .mh-acc-badges { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .mh-acc-ico-btn.crown { color: #8c5c12; }
+    .mh-acc-ico-btn.crown.is-main { background: linear-gradient(180deg, #f7d270, #d8982a); border-color: #8f580a; color: #2b1504; }
+    .mh-field-check {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #3a2210;
+      cursor: pointer;
+      user-select: none;
+    }
+    .mh-field-check input { width: 16px; height: 16px; accent-color: #c7861e; cursor: pointer; margin: 0; }
 
     .mh-acc-card-email {
       font-size: 11.5px;
@@ -805,7 +820,7 @@
           <div id="mh-acc-grid" class="mh-acc-grid"></div>
 
           <div class="mh-acc-footer">
-            <span>Пароли хранятся локально на вашем ПК в зашифрованном виде</span>
+            <span id="mh-acc-footer-sec">Пароли хранятся локально в зашифрованном виде</span>
             <span id="mh-acc-footer-status"></span>
           </div>
         </div>
@@ -844,6 +859,10 @@
             <label for="mh-inp-pid">ID события (необязательно)</label>
             <input id="mh-inp-pid" type="text" placeholder="Например: 12345 (подтянется сам после входа)" />
           </div>
+          <label class="mh-field-check">
+            <input id="mh-inp-main" type="checkbox" />
+            <span>👑 Это основной аккаунт (получает карты и раскладывает Таро)</span>
+          </label>
           <div class="mh-form-btns">
             <button type="button" id="mh-edit-save" class="mh-abtn mh-abtn-emerald">Сохранить</button>
             <button type="button" id="mh-edit-cancel" class="mh-abtn mh-abtn-parchment">Отмена</button>
@@ -980,6 +999,7 @@
   const $inpEmail = document.getElementById('mh-inp-email');
   const $inpPass = document.getElementById('mh-inp-pass');
   const $inpPid = document.getElementById('mh-inp-pid');
+  const $inpMain = document.getElementById('mh-inp-main');
 
   const $impErr = document.getElementById('mh-imp-err');
   const $inpBulk = document.getElementById('mh-inp-bulk');
@@ -1019,6 +1039,7 @@
     $inpPass.value = '';
     $inpPass.placeholder = acc ? 'Оставьте пустым, чтобы не менять пароль' : 'Пароль от аккаунта';
     if ($inpPid) $inpPid.value = acc ? (acc.playerId || '') : '';
+    if ($inpMain) $inpMain.checked = Boolean(acc && acc.isMain);
     $editErr.classList.remove('show');
     dropdownOpen = false;
     $topMenu.classList.remove('open');
@@ -1046,7 +1067,7 @@
     // Top-right native account bar
     $topDot.classList.toggle('off', !isLogged);
     if (activeAcc) {
-      $topName.textContent = activeAcc.label || activeAcc.email;
+      $topName.textContent = (activeAcc.isMain ? '👑 ' : '') + (activeAcc.label || activeAcc.email);
     } else if (state.isLoggedIn && state.loggedInPlayerId) {
       $topName.textContent = `ID ${state.loggedInPlayerId}`;
     } else if (accs.length > 0) {
@@ -1072,7 +1093,7 @@
           <button type="button" class="mh-top-menu-item ${isAct ? 'active' : ''}" data-quick-login="${esc(a.id)}" ${state.busy ? 'disabled' : ''}>
             <span class="m-left">
               <span class="mh-top-dot ${isAct ? '' : 'off'}"></span>
-              <span class="m-label">${esc(a.label || a.email)}</span>
+              <span class="m-label">${a.isMain ? '👑 ' : ''}${esc(a.label || a.email)}</span>
             </span>
             <span class="m-stat ${isMax ? 'maxed' : ''}">${isMax ? '15/15' : esc(stat)}</span>
           </button>`;
@@ -1132,11 +1153,14 @@
              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
            </button>`;
 
+      const mainBadge = a.isMain ? `<span class="mh-acc-badge main">👑 Основа</span>` : '';
+      const mainBtn = `<button type="button" class="mh-acc-ico-btn crown ${a.isMain ? 'is-main' : ''}" data-act="set-main" data-id="${esc(a.id)}" title="${a.isMain ? 'Основной аккаунт (получает карты и раскладывает Таро)' : 'Назначить основой'}" ${state.busy ? 'disabled' : ''}>👑</button>`;
+
       return `
         <div class="${cardCls}">
           <div class="mh-acc-card-top">
             <div class="mh-acc-card-name">${esc(a.label || a.email)}</div>
-            <span class="${badgeCls}">${badgeTxt}</span>
+            <div class="mh-acc-badges">${mainBadge}<span class="${badgeCls}">${badgeTxt}</span></div>
           </div>
           <div class="mh-acc-card-email">${esc(maskEmail(a.email))}</div>
           ${chips.length ? `<div class="mh-acc-stats">${chips.join('')}</div>` : ''}
@@ -1144,6 +1168,7 @@
             <button type="button" class="mh-abtn ${isAct ? 'mh-abtn-parchment' : 'mh-abtn-gold'} btn-main" data-act="login" data-id="${esc(a.id)}" ${state.busy ? 'disabled' : ''}>
               ${isAct ? 'Перезайти' : 'Войти'}
             </button>
+            ${mainBtn}
             <button type="button" class="mh-acc-ico-btn" data-act="edit" data-id="${esc(a.id)}" title="Изменить" ${state.busy ? 'disabled' : ''}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
@@ -1223,6 +1248,9 @@
     if (act === 'login') {
       setModalOpen(false);
       post({ type: 'LOGIN_ACCOUNT', id });
+    } else if (act === 'set-main') {
+      confirmDeleteId = null;
+      post({ type: 'SET_MAIN_ACCOUNT', id });
     } else if (act === 'edit') {
       confirmDeleteId = null;
       openEditModal(acc);
@@ -1247,6 +1275,7 @@
     const email = $inpEmail.value.trim();
     const password = $inpPass.value;
     const playerId = $inpPid ? $inpPid.value.trim() : '';
+    const isMain = Boolean($inpMain && $inpMain.checked);
     if (!email) {
       $editErr.textContent = 'Введите почту (Email) от аккаунта';
       $editErr.classList.add('show');
@@ -1259,7 +1288,7 @@
       $inpPass.focus();
       return;
     }
-    post({ type: 'SAVE_ACCOUNT', id: editingId, label: label || email.split('@')[0], email, password, playerId });
+    post({ type: 'SAVE_ACCOUNT', id: editingId, label: label || email.split('@')[0], email, password, playerId, isMain });
     closeEdit();
   }
   document.getElementById('mh-edit-save').onclick = submitEdit;
