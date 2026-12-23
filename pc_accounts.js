@@ -705,6 +705,22 @@
       .mh-field textarea { min-height: 82px; }
     }
 
+    /* Hide redundant in-page header bar on Android (native top bar already shows account chips) */
+    body.mh-android #mh-pc-acc-topbar {
+      display: none !important;
+    }
+
+    @media (max-width: 720px) {
+      .mh-top-menu {
+        position: fixed;
+        top: 44px;
+        left: 8px;
+        right: 8px;
+        min-width: 0;
+        max-width: calc(100vw - 16px);
+      }
+    }
+
     @media (max-width: 560px) {
       .mh-acc-backdrop { padding: 6px; }
       .mh-acc-shell, .mh-acc-frame { max-height: calc(100dvh - 12px); width: 100%; }
@@ -928,18 +944,22 @@
     return Boolean(document.querySelector('#app')?.__vue__);
   }
 
+  if (window.__mhIsAndroid) {
+    document.body.classList.add('mh-android');
+  }
+
   function mountAnchors(allowWithoutVue = false) {
     if (!allowWithoutVue && !isVueReady()) return false;
     if (!accMedallion.isConnected) {
       const side = document.querySelector('.event-body .side');
       if (side) side.appendChild(accMedallion);
     }
-    if (!topBar.isConnected) {
+    if (!window.__mhIsAndroid && !topBar.isConnected) {
       const headerUser = document.querySelector('.header-tool-user');
       if (headerUser) headerUser.insertBefore(topBar, headerUser.firstChild);
     }
     hookNativeLogout();
-    return Boolean(accMedallion.isConnected && topBar.isConnected);
+    return Boolean(accMedallion.isConnected && (window.__mhIsAndroid || topBar.isConnected));
   }
 
   let mountTimer = null;
