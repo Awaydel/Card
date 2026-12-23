@@ -37,6 +37,10 @@
   let confirmDeleteId = null;
   let toastTimer = null;
 
+  function supportsAutoPilot() {
+    return Boolean(window.__mhHostCapabilities && window.__mhHostCapabilities.autoPilot);
+  }
+
   function post(payload) {
     if (window.chrome && window.chrome.webview) {
       window.chrome.webview.postMessage(payload);
@@ -859,7 +863,7 @@
             <label for="mh-inp-pid">ID события (необязательно)</label>
             <input id="mh-inp-pid" type="text" placeholder="Например: 12345 (подтянется сам после входа)" />
           </div>
-          <label class="mh-field-check">
+          <label id="mh-inp-main-wrap" class="mh-field-check">
             <input id="mh-inp-main" type="checkbox" />
             <span>👑 Это основной аккаунт (получает карты и раскладывает Таро)</span>
           </label>
@@ -1000,6 +1004,7 @@
   const $inpPass = document.getElementById('mh-inp-pass');
   const $inpPid = document.getElementById('mh-inp-pid');
   const $inpMain = document.getElementById('mh-inp-main');
+  const $inpMainWrap = document.getElementById('mh-inp-main-wrap');
 
   const $impErr = document.getElementById('mh-imp-err');
   const $inpBulk = document.getElementById('mh-inp-bulk');
@@ -1040,6 +1045,7 @@
     $inpPass.placeholder = acc ? 'Оставьте пустым, чтобы не менять пароль' : 'Пароль от аккаунта';
     if ($inpPid) $inpPid.value = acc ? (acc.playerId || '') : '';
     if ($inpMain) $inpMain.checked = Boolean(acc && acc.isMain);
+    if ($inpMainWrap) $inpMainWrap.style.display = supportsAutoPilot() ? 'flex' : 'none';
     $editErr.classList.remove('show');
     dropdownOpen = false;
     $topMenu.classList.remove('open');
@@ -1153,8 +1159,11 @@
              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
            </button>`;
 
-      const mainBadge = a.isMain ? `<span class="mh-acc-badge main">👑 Основа</span>` : '';
-      const mainBtn = `<button type="button" class="mh-acc-ico-btn crown ${a.isMain ? 'is-main' : ''}" data-act="set-main" data-id="${esc(a.id)}" title="${a.isMain ? 'Основной аккаунт (получает карты и раскладывает Таро)' : 'Назначить основой'}" ${state.busy ? 'disabled' : ''}>👑</button>`;
+      const hasAp = supportsAutoPilot();
+      const mainBadge = hasAp && a.isMain ? `<span class="mh-acc-badge main">👑 Основа</span>` : '';
+      const mainBtn = hasAp
+        ? `<button type="button" class="mh-acc-ico-btn crown ${a.isMain ? 'is-main' : ''}" data-act="set-main" data-id="${esc(a.id)}" title="${a.isMain ? 'Основной аккаунт (получает карты и раскладывает Таро)' : 'Назначить основой'}" ${state.busy ? 'disabled' : ''}>👑</button>`
+        : '';
 
       return `
         <div class="${cardCls}">
