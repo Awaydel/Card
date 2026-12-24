@@ -1387,7 +1387,7 @@
 
   // --- Host Bridge API ---
   window.__mhPcAccounts = {
-    version: '3.0.2',
+    version: '3.1.0',
     open: () => setModalOpen(true),
     close: () => setModalOpen(false),
     getAccounts: () => state.accounts || [],
