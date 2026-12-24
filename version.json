@@ -1,10 +1,10 @@
 {
   "appVersion": "3.0.1",
   "apkVersionCode": 301,
-  "scriptVersion": "3.0.2",
+  "scriptVersion": "3.0.3",
   "appJsUrl": "https://awaydel.github.io/Card/app.js",
   "accountsJsUrl": "https://awaydel.github.io/Card/pc_accounts.js",
   "exeUrl": "https://github.com/Awaydel/Card/releases/latest/download/MythicOracle_by_Rainy.exe",
   "apkUrl": "https://github.com/Awaydel/Card/releases/latest/download/MythicOracle_by_Rainy.apk",
-  "notes": "v3.0.2 (OTA): Исправлена кнопка добавления аккаунтов на Android (и при медленной загрузке ПК) — обновление прилетит само без переустановки!"
+  "notes": "v3.0.3 (OTA): Увеличено ожидание зачисления очков IGG (до 55 сек) и убран преждевременный выход при частичном начислении — +150 очков больше не остаются неразыгранными!"
 }
