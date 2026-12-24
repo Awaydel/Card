@@ -1,10 +1,10 @@
 {
-  "appVersion": "3.0.1",
-  "apkVersionCode": 301,
-  "scriptVersion": "3.0.3",
+  "appVersion": "3.1.0",
+  "apkVersionCode": 310,
+  "scriptVersion": "3.1.0",
   "appJsUrl": "https://awaydel.github.io/Card/app.js",
   "accountsJsUrl": "https://awaydel.github.io/Card/pc_accounts.js",
   "exeUrl": "https://github.com/Awaydel/Card/releases/latest/download/MythicOracle_by_Rainy.exe",
   "apkUrl": "https://github.com/Awaydel/Card/releases/latest/download/MythicOracle_by_Rainy.apk",
-  "notes": "v3.0.3 (OTA): Увеличено ожидание зачисления очков IGG (до 55 сек) и убран преждевременный выход при частичном начислении — +150 очков больше не остаются неразыгранными!"
+  "notes": "v3.1.0: Новый конвейер автопилота (кольцо квестов + мгновенный сброс 150→150→50 без простоя, 12/15 слотов основы под максимум Таро, идеальный День 1 и случай 0 карт на основе), работа в фоне на Android и ПК, убран диалог закладки и мигание шаблона при загрузке!"
 }
