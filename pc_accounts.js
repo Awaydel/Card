@@ -1001,33 +1001,35 @@
     clearTimeout(toastTimer);
   };
 
-  // --- DOM Refs ---
-  const $medCount = document.getElementById('mh-acc-med-count');
-  const $topBtn = document.getElementById('mh-top-acc-btn');
-  const $topDot = document.getElementById('mh-top-dot');
-  const $topName = document.getElementById('mh-top-name');
-  const $topNext = document.getElementById('mh-top-next-btn');
-  const $topMenu = document.getElementById('mh-top-menu');
-  const $topMenuList = document.getElementById('mh-top-menu-list');
-  const $topActLogout = document.getElementById('mh-top-act-logout');
+  // --- DOM Refs (scoped to component roots so they NEVER fail if detached on Android or before Vue mounts) ---
+  const $medCount = accMedallion.querySelector('#mh-acc-med-count');
+  const $topBtn = topBar.querySelector('#mh-top-acc-btn');
+  const $topDot = topBar.querySelector('#mh-top-dot');
+  const $topName = topBar.querySelector('#mh-top-name');
+  const $topNext = topBar.querySelector('#mh-top-next-btn');
+  const $topMenu = topBar.querySelector('#mh-top-menu');
+  const $topMenuList = topBar.querySelector('#mh-top-menu-list');
+  const $topActManage = topBar.querySelector('#mh-top-act-manage');
+  const $topActAdd = topBar.querySelector('#mh-top-act-add');
+  const $topActLogout = topBar.querySelector('#mh-top-act-logout');
 
-  const $summary = document.getElementById('mh-acc-summary');
-  const $grid = document.getElementById('mh-acc-grid');
-  const $btnNext = document.getElementById('mh-acc-next');
-  const $btnLogout = document.getElementById('mh-acc-logout');
-  const $footerStatus = document.getElementById('mh-acc-footer-status');
+  const $summary = accModal.querySelector('#mh-acc-summary');
+  const $grid = accModal.querySelector('#mh-acc-grid');
+  const $btnNext = accModal.querySelector('#mh-acc-next');
+  const $btnLogout = accModal.querySelector('#mh-acc-logout');
+  const $footerStatus = accModal.querySelector('#mh-acc-footer-status');
 
-  const $editTitle = document.getElementById('mh-edit-title');
-  const $editErr = document.getElementById('mh-edit-err');
-  const $inpLabel = document.getElementById('mh-inp-label');
-  const $inpEmail = document.getElementById('mh-inp-email');
-  const $inpPass = document.getElementById('mh-inp-pass');
-  const $inpPid = document.getElementById('mh-inp-pid');
-  const $inpMain = document.getElementById('mh-inp-main');
-  const $inpMainWrap = document.getElementById('mh-inp-main-wrap');
+  const $editTitle = editModal.querySelector('#mh-edit-title');
+  const $editErr = editModal.querySelector('#mh-edit-err');
+  const $inpLabel = editModal.querySelector('#mh-inp-label');
+  const $inpEmail = editModal.querySelector('#mh-inp-email');
+  const $inpPass = editModal.querySelector('#mh-inp-pass');
+  const $inpPid = editModal.querySelector('#mh-inp-pid');
+  const $inpMain = editModal.querySelector('#mh-inp-main');
+  const $inpMainWrap = editModal.querySelector('#mh-inp-main-wrap');
 
-  const $impErr = document.getElementById('mh-imp-err');
-  const $inpBulk = document.getElementById('mh-inp-bulk');
+  const $impErr = importModal.querySelector('#mh-imp-err');
+  const $inpBulk = importModal.querySelector('#mh-inp-bulk');
 
   function showToast(text, kind = '', sticky = false) {
     if (!text) return;
@@ -1136,11 +1138,14 @@
 
     // Modal account cards grid
     if (accs.length === 0) {
+      const storageNote = window.__mhIsAndroid
+        ? 'Все пароли хранятся локально только на вашем устройстве.'
+        : 'Все пароли шифруются средствами Windows и хранятся только на вашем компьютере.';
       $grid.innerHTML = `
         <div class="mh-acc-empty">
           <b>Список аккаунтов пока пуст</b><br/>
           Нажмите <b>«Добавить аккаунт»</b> или <b>«Загрузить списком»</b>, чтобы сохранить почту и пароль от IGG Passport и переключаться между аккаунтами в 1 клик.<br/><br/>
-          Все пароли шифруются средствами Windows и хранятся только на вашем компьютере.
+          ${storageNote}
         </div>`;
       return;
     }
@@ -1234,15 +1239,15 @@
   $topNext.addEventListener('click', () => {
     if (!state.busy) post({ type: 'LOGIN_NEXT' });
   });
-  document.getElementById('mh-top-act-manage').onclick = () => setModalOpen(true);
-  document.getElementById('mh-top-act-add').onclick = () => openEditModal(null);
+  $topActManage.onclick = () => setModalOpen(true);
+  $topActAdd.onclick = () => openEditModal(null);
   $topActLogout.onclick = () => {
     dropdownOpen = false;
     $topMenu.classList.remove('open');
     post({ type: 'LOGOUT' });
   };
 
-  document.getElementById('mh-acc-close').onclick = () => setModalOpen(false);
+  accModal.querySelector('#mh-acc-close').onclick = () => setModalOpen(false);
   accModal.addEventListener('click', (e) => {
     if (e.target === accModal) setModalOpen(false);
   });
@@ -1255,8 +1260,8 @@
     setModalOpen(false);
     post({ type: 'LOGOUT' });
   };
-  document.getElementById('mh-acc-add').onclick = () => openEditModal(null);
-  document.getElementById('mh-acc-import').onclick = () => openImportModal();
+  accModal.querySelector('#mh-acc-add').onclick = () => openEditModal(null);
+  accModal.querySelector('#mh-acc-import').onclick = () => openImportModal();
 
   $grid.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-act]');
@@ -1294,8 +1299,8 @@
 
   // Edit sub-modal
   const closeEdit = () => editModal.classList.remove('open');
-  document.getElementById('mh-edit-close').onclick = closeEdit;
-  document.getElementById('mh-edit-cancel').onclick = closeEdit;
+  editModal.querySelector('#mh-edit-close').onclick = closeEdit;
+  editModal.querySelector('#mh-edit-cancel').onclick = closeEdit;
   editModal.addEventListener('click', (e) => {
     if (e.target === editModal) closeEdit();
   });
@@ -1320,7 +1325,7 @@
     post({ type: 'SAVE_ACCOUNT', id: editingId, label: label || email.split('@')[0], email, password, playerId, isMain });
     closeEdit();
   }
-  document.getElementById('mh-edit-save').onclick = submitEdit;
+  editModal.querySelector('#mh-edit-save').onclick = submitEdit;
   [$inpLabel, $inpEmail, $inpPass, $inpPid].forEach((inp) => {
     if (!inp) return;
     inp.addEventListener('keydown', (e) => {
@@ -1330,8 +1335,8 @@
 
   // Bulk import sub-modal
   const closeImp = () => importModal.classList.remove('open');
-  document.getElementById('mh-imp-close').onclick = closeImp;
-  document.getElementById('mh-imp-cancel').onclick = closeImp;
+  importModal.querySelector('#mh-imp-close').onclick = closeImp;
+  importModal.querySelector('#mh-imp-cancel').onclick = closeImp;
   importModal.addEventListener('click', (e) => {
     if (e.target === importModal) closeImp();
   });
@@ -1356,7 +1361,7 @@
     return null;
   }
 
-  document.getElementById('mh-imp-do').onclick = () => {
+  importModal.querySelector('#mh-imp-do').onclick = () => {
     const lines = $inpBulk.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     const items = [];
     for (const line of lines) {
@@ -1382,6 +1387,7 @@
 
   // --- Host Bridge API ---
   window.__mhPcAccounts = {
+    version: '3.0.2',
     open: () => setModalOpen(true),
     close: () => setModalOpen(false),
     getAccounts: () => state.accounts || [],
