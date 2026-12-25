@@ -464,6 +464,14 @@
     .mh-acc-card.maxed {
       border-color: rgba(45, 138, 45, 0.55);
     }
+    .mh-acc-card.inactive {
+      opacity: 0.66;
+      background: linear-gradient(180deg, #f2ebe0 0%, #e5d8c5 100%);
+      border-color: rgba(130, 112, 88, 0.45);
+    }
+    .mh-top-menu-item.inactive {
+      opacity: 0.58;
+    }
     .mh-acc-card-top {
       display: flex;
       align-items: center;
@@ -490,9 +498,13 @@
     .mh-acc-badge.active { background: rgba(212, 150, 44, 0.26); color: #7c4b07; }
     .mh-acc-badge.maxed { background: rgba(45, 138, 45, 0.18); color: #1f6b21; }
     .mh-acc-badge.main { background: linear-gradient(180deg, #f8d474, #dba034); color: #2d1604; border: 1px solid #9c6410; }
-    .mh-acc-badges { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+    .mh-acc-badge.paused { background: rgba(110, 96, 78, 0.22); color: #4a3b2b; border: 1px solid rgba(110, 96, 78, 0.4); }
+    .mh-acc-badges { display: inline-flex; align-items: center; gap: 4px; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; }
     .mh-acc-ico-btn.crown { color: #8c5c12; }
     .mh-acc-ico-btn.crown.is-main { background: linear-gradient(180deg, #f7d270, #d8982a); border-color: #8f580a; color: #2b1504; }
+    .mh-acc-ico-btn.pause { color: #6a4d2a; font-size: 12px; }
+    .mh-acc-ico-btn.pause.is-paused { background: linear-gradient(180deg, #d7cab8, #bfb09a); border-color: #7c6b54; color: #2a2015; }
+    .mh-acc-ico-btn.prio { width: 24px; font-size: 10px; font-weight: 700; color: #6e450b; }
     .mh-field-check {
       display: flex;
       align-items: center;
@@ -881,7 +893,11 @@
           </div>
           <label id="mh-inp-main-wrap" class="mh-field-check">
             <input id="mh-inp-main" type="checkbox" />
-            <span>👑 Это основной аккаунт (получает карты и раскладывает Таро)</span>
+            <span>👑 Основной аккаунт (получает карты и Таро — можно несколько)</span>
+          </label>
+          <label id="mh-inp-inactive-wrap" class="mh-field-check">
+            <input id="mh-inp-inactive" type="checkbox" />
+            <span>⏸ Инактив / Пауза (временно пропустить в автопилоте)</span>
           </label>
           <div class="mh-form-btns">
             <button type="button" id="mh-edit-save" class="mh-abtn mh-abtn-emerald">Сохранить</button>
@@ -1027,6 +1043,8 @@
   const $inpPid = editModal.querySelector('#mh-inp-pid');
   const $inpMain = editModal.querySelector('#mh-inp-main');
   const $inpMainWrap = editModal.querySelector('#mh-inp-main-wrap');
+  const $inpInactive = editModal.querySelector('#mh-inp-inactive');
+  const $inpInactiveWrap = editModal.querySelector('#mh-inp-inactive-wrap');
 
   const $impErr = importModal.querySelector('#mh-imp-err');
   const $inpBulk = importModal.querySelector('#mh-inp-bulk');
@@ -1068,6 +1086,8 @@
     if ($inpPid) $inpPid.value = acc ? (acc.playerId || '') : '';
     if ($inpMain) $inpMain.checked = Boolean(acc && acc.isMain);
     if ($inpMainWrap) $inpMainWrap.style.display = supportsAutoPilot() ? 'flex' : 'none';
+    if ($inpInactive) $inpInactive.checked = Boolean(acc && acc.isInactive);
+    if ($inpInactiveWrap) $inpInactiveWrap.style.display = supportsAutoPilot() ? 'flex' : 'none';
     $editErr.classList.remove('show');
     dropdownOpen = false;
     $topMenu.classList.remove('open');
@@ -1087,6 +1107,13 @@
     const activeAcc = accs.find((a) => a.id === state.activeId) || null;
     const isLogged = Boolean(state.isLoggedIn || activeAcc);
     const doneCount = accs.filter((a) => a.sendLimit > 0 && a.sent >= a.sendLimit).length;
+    const pausedCount = accs.filter((a) => Boolean(a.isInactive)).length;
+    const allMains = accs
+      .filter((a) => Boolean(a.isMain))
+      .sort((a, b) => (Number(a.mainPriority || 999) - Number(b.mainPriority || 999)));
+    const mainPrioMap = new Map();
+    allMains.forEach((m, idx) => mainPrioMap.set(m.id, idx + 1));
+    const multiMain = allMains.length > 1;
 
     // Left medallion badge
     $medCount.textContent = String(accs.length);
@@ -1095,7 +1122,9 @@
     // Top-right native account bar
     $topDot.classList.toggle('off', !isLogged);
     if (activeAcc) {
-      $topName.textContent = (activeAcc.isMain ? '👑 ' : '') + (activeAcc.label || activeAcc.email);
+      const mTag = activeAcc.isMain ? (multiMain ? `👑#${mainPrioMap.get(activeAcc.id)} ` : '👑 ') : '';
+      const pTag = activeAcc.isInactive ? '⏸ ' : '';
+      $topName.textContent = pTag + mTag + (activeAcc.label || activeAcc.email);
     } else if (state.isLoggedIn && state.loggedInPlayerId) {
       $topName.textContent = `ID ${state.loggedInPlayerId}`;
     } else if (accs.length > 0) {
@@ -1116,21 +1145,25 @@
       $topMenuList.innerHTML = accs.map((a) => {
         const isAct = a.id === state.activeId;
         const isMax = a.sendLimit > 0 && a.sent >= a.sendLimit;
-        const stat = a.sendLimit ? `${a.sent}/${a.sendLimit}` : '';
+        const isPaused = Boolean(a.isInactive);
+        const stat = isPaused ? 'пауза' : (a.sendLimit ? `${a.sent}/${a.sendLimit}` : '');
+        const mTag = a.isMain ? (multiMain ? `👑#${mainPrioMap.get(a.id)} ` : '👑 ') : '';
         return `
-          <button type="button" class="mh-top-menu-item ${isAct ? 'active' : ''}" data-quick-login="${esc(a.id)}" ${state.busy ? 'disabled' : ''}>
+          <button type="button" class="mh-top-menu-item ${isAct ? 'active' : ''} ${isPaused ? 'inactive' : ''}" data-quick-login="${esc(a.id)}" ${state.busy ? 'disabled' : ''}>
             <span class="m-left">
               <span class="mh-top-dot ${isAct ? '' : 'off'}"></span>
-              <span class="m-label">${a.isMain ? '👑 ' : ''}${esc(a.label || a.email)}</span>
+              <span class="m-label">${isPaused ? '⏸ ' : ''}${mTag}${esc(a.label || a.email)}</span>
             </span>
-            <span class="m-stat ${isMax ? 'maxed' : ''}">${isMax ? '15/15' : esc(stat)}</span>
+            <span class="m-stat ${isMax && !isPaused ? 'maxed' : ''}">${!isPaused && isMax ? '15/15' : esc(stat)}</span>
           </button>`;
       }).join('');
     }
 
     // Modal header & toolbar
+    const pauseSummary = pausedCount > 0 ? ` · На паузе: ${pausedCount}` : '';
+    const mainSummary = allMains.length > 1 ? ` · Основ: ${allMains.length}` : '';
     $summary.textContent = accs.length > 0
-      ? `Сохранено: ${accs.length} · Завершено сегодня (15/15): ${doneCount}`
+      ? `Сохранено: ${accs.length}${mainSummary} · Завершено сегодня (15/15): ${doneCount}${pauseSummary}`
       : 'Добавьте аккаунты, чтобы переключаться между ними в один клик';
     $btnNext.disabled = state.busy || accs.length === 0;
     $btnLogout.style.display = isLogged ? 'inline-flex' : 'none';
@@ -1153,7 +1186,9 @@
     $grid.innerHTML = accs.map((a) => {
       const isAct = a.id === state.activeId;
       const isMax = a.sendLimit > 0 && a.sent >= a.sendLimit;
-      const cardCls = 'mh-acc-card' + (isAct ? ' active' : '') + (isMax ? ' maxed' : '');
+      const isPaused = Boolean(a.isInactive);
+      const prio = mainPrioMap.get(a.id) || 0;
+      const cardCls = 'mh-acc-card' + (isAct ? ' active' : '') + (isMax ? ' maxed' : '') + (isPaused ? ' inactive' : '');
       const badgeCls = isAct ? 'mh-acc-badge active' : (isMax ? 'mh-acc-badge maxed' : 'mh-acc-badge');
       const badgeTxt = isAct ? 'Активен' : (isMax ? 'Готово 15/15' : 'Ожидает');
 
@@ -1185,16 +1220,28 @@
            </button>`;
 
       const hasAp = supportsAutoPilot();
-      const mainBadge = hasAp && a.isMain ? `<span class="mh-acc-badge main">👑 Основа</span>` : '';
+      const mainBadge = hasAp && a.isMain
+        ? `<span class="mh-acc-badge main">👑 ${multiMain ? 'Основа #' + prio : 'Основа'}</span>`
+        : '';
+      const pauseBadge = hasAp && isPaused
+        ? `<span class="mh-acc-badge paused">⏸ Пауза</span>`
+        : '';
+      const prioBtns = hasAp && a.isMain && multiMain
+        ? `<button type="button" class="mh-acc-ico-btn prio" data-act="prio-up" data-id="${esc(a.id)}" title="Повысить приоритет основы" ${(state.busy || prio <= 1) ? 'disabled' : ''}>▲</button>` +
+          `<button type="button" class="mh-acc-ico-btn prio" data-act="prio-down" data-id="${esc(a.id)}" title="Понизить приоритет основы" ${(state.busy || prio >= allMains.length) ? 'disabled' : ''}>▼</button>`
+        : '';
       const mainBtn = hasAp
-        ? `<button type="button" class="mh-acc-ico-btn crown ${a.isMain ? 'is-main' : ''}" data-act="set-main" data-id="${esc(a.id)}" title="${a.isMain ? 'Основной аккаунт (получает карты и раскладывает Таро)' : 'Назначить основой'}" ${state.busy ? 'disabled' : ''}>👑</button>`
+        ? `<button type="button" class="mh-acc-ico-btn crown ${a.isMain ? 'is-main' : ''}" data-act="toggle-main" data-id="${esc(a.id)}" title="${a.isMain ? 'Убрать из основ (можно выбрать несколько основ)' : 'Добавить в основы (получает карты и раскладывает Таро)'}" ${state.busy ? 'disabled' : ''}>👑</button>`
+        : '';
+      const pauseBtn = hasAp
+        ? `<button type="button" class="mh-acc-ico-btn pause ${isPaused ? 'is-paused' : ''}" data-act="toggle-inactive" data-id="${esc(a.id)}" title="${isPaused ? 'Вернуть аккаунт в автопилот' : 'Инактив / Пауза (пропустить в автопилоте)'}" ${state.busy ? 'disabled' : ''}>${isPaused ? '▶' : '⏸'}</button>`
         : '';
 
       return `
         <div class="${cardCls}">
           <div class="mh-acc-card-top">
             <div class="mh-acc-card-name">${esc(a.label || a.email)}</div>
-            <div class="mh-acc-badges">${mainBadge}<span class="${badgeCls}">${badgeTxt}</span></div>
+            <div class="mh-acc-badges">${pauseBadge}${mainBadge}<span class="${badgeCls}">${badgeTxt}</span></div>
           </div>
           <div class="mh-acc-card-email">${esc(maskEmail(a.email))}</div>
           ${chips.length ? `<div class="mh-acc-stats">${chips.join('')}</div>` : ''}
@@ -1203,6 +1250,8 @@
               ${isAct ? 'Перезайти' : 'Войти'}
             </button>
             ${mainBtn}
+            ${prioBtns}
+            ${pauseBtn}
             <button type="button" class="mh-acc-ico-btn" data-act="edit" data-id="${esc(a.id)}" title="Изменить" ${state.busy ? 'disabled' : ''}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
             </button>
@@ -1282,9 +1331,18 @@
     if (act === 'login') {
       setModalOpen(false);
       post({ type: 'LOGIN_ACCOUNT', id });
-    } else if (act === 'set-main') {
+    } else if (act === 'toggle-main' || act === 'set-main') {
       confirmDeleteId = null;
-      post({ type: 'SET_MAIN_ACCOUNT', id });
+      post({ type: 'TOGGLE_MAIN_ACCOUNT', id });
+    } else if (act === 'prio-up') {
+      confirmDeleteId = null;
+      post({ type: 'MOVE_MAIN_PRIORITY', id, direction: -1 });
+    } else if (act === 'prio-down') {
+      confirmDeleteId = null;
+      post({ type: 'MOVE_MAIN_PRIORITY', id, direction: 1 });
+    } else if (act === 'toggle-inactive') {
+      confirmDeleteId = null;
+      post({ type: 'TOGGLE_INACTIVE_ACCOUNT', id });
     } else if (act === 'edit') {
       confirmDeleteId = null;
       openEditModal(acc);
@@ -1310,6 +1368,7 @@
     const password = $inpPass.value;
     const playerId = $inpPid ? $inpPid.value.trim() : '';
     const isMain = Boolean($inpMain && $inpMain.checked);
+    const isInactive = Boolean($inpInactive && $inpInactive.checked);
     if (!email) {
       $editErr.textContent = 'Введите почту (Email) от аккаунта';
       $editErr.classList.add('show');
@@ -1322,7 +1381,7 @@
       $inpPass.focus();
       return;
     }
-    post({ type: 'SAVE_ACCOUNT', id: editingId, label: label || email.split('@')[0], email, password, playerId, isMain });
+    post({ type: 'SAVE_ACCOUNT', id: editingId, label: label || email.split('@')[0], email, password, playerId, isMain, isInactive });
     closeEdit();
   }
   editModal.querySelector('#mh-edit-save').onclick = submitEdit;
@@ -1387,7 +1446,7 @@
 
   // --- Host Bridge API ---
   window.__mhPcAccounts = {
-    version: '3.1.0',
+    version: '3.2.0',
     open: () => setModalOpen(true),
     close: () => setModalOpen(false),
     getAccounts: () => state.accounts || [],
