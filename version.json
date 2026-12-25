@@ -1,10 +1,10 @@
 {
-  "appVersion": "3.2.0",
-  "apkVersionCode": 320,
-  "scriptVersion": "3.2.0",
+  "appVersion": "3.2.1",
+  "apkVersionCode": 321,
+  "scriptVersion": "3.2.1",
   "appJsUrl": "https://awaydel.github.io/Card/app.js",
   "accountsJsUrl": "https://awaydel.github.io/Card/pc_accounts.js",
   "exeUrl": "https://github.com/Awaydel/Card/releases/latest/download/MythicOracle_by_Rainy.exe",
   "apkUrl": "https://github.com/Awaydel/Card/releases/latest/download/MythicOracle_by_Rainy.apk",
-  "notes": "v3.2.0: Несколько основ с приоритетом (#1→#2→#3) и пауза аккаунтов, исправлен квест при 0 карт на основе и жёсткий барьер перед добором (основа ждёт IGG до 0 очков без таймаута, твинки не ждут хвост), кнопка «Отчёт для автора» в журнале (без паролей/почт/ID), оптимизация неактивных вкладок ПК и одноразовая пасхалка за тех. обслуживание!"
+  "notes": "v3.2.1: Добавлена фиксированная зелёная кнопка «GO» со значком слота-казино прямо в верхнюю панель (ПК/Android) и в шапку Помощника — запуск автопилота в 1 клик без скролла (идеально под макросы/автокликер) + все улучшения v3.2.0!"
 }
