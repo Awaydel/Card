@@ -19,6 +19,20 @@
 
 [Открыть / скачать видео (.mp4)](https://github.com/Awaydel/Card/releases/latest/download/MythicOracle_Promo_by_Rainy.mp4)
 
+## Скриншоты
+
+**Главное окно и автопилот (Windows):**
+
+![Помощник пророчества — ПК](screenshots/helper_pc.png)
+
+**Управление аккаунтами (несколько основ, приоритет, пауза):**
+
+![Мои аккаунты — ПК](screenshots/accounts_pc.png)
+
+**Мобильная версия (Android, вертикальный и горизонтальный режим):**
+
+<img src="screenshots/helper_android.png" alt="Mythic Oracle — Android" width="340" />
+
 ## Что умеет
 
 - Быстрое переключение аккаунтов в 1 клик (логины и сессии запоминаются).
