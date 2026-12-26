@@ -1,10 +1,10 @@
 {
-  "appVersion": "3.2.2",
-  "apkVersionCode": 322,
-  "scriptVersion": "3.2.2",
+  "appVersion": "3.2.3",
+  "apkVersionCode": 323,
+  "scriptVersion": "3.2.3",
   "appJsUrl": "https://awaydel.github.io/Card/app.js",
   "accountsJsUrl": "https://awaydel.github.io/Card/pc_accounts.js",
   "exeUrl": "https://github.com/Awaydel/Card/releases/latest/download/MythicOracle_by_Rainy.exe",
   "apkUrl": "https://github.com/Awaydel/Card/releases/latest/download/MythicOracle_by_Rainy.apk",
-  "notes": "v3.2.2: «Отчёт для автора» теперь формирует и отправляет только чистый .txt файл (без дублирования текста в сообщение/буфер), исправлено склонение слов при маскировке ников в отчёте + фиксированная кнопка GO и все фичи v3.2!"
+  "notes": "v3.2.3: исправлен финал Таро (ошибка 2001 больше не срывает открытие ×12 призов и сбор вех), добавлен автовыбор нужного сервера (окно «Выбрать сервер») и IGG ID при входе + поля сервера и IGG ID в «Аккаунтах»!"
 }
