@@ -891,6 +891,14 @@
             <label for="mh-inp-pid">ID события (необязательно)</label>
             <input id="mh-inp-pid" type="text" placeholder="Например: 12345 (подтянется сам после входа)" />
           </div>
+          <div class="mh-field">
+            <label for="mh-inp-srv">Сервер для автовыбора (если на акке несколько)</label>
+            <input id="mh-inp-srv" type="text" placeholder="Например: S11 или 11 (запомнится сам после входа)" />
+          </div>
+          <div class="mh-field">
+            <label for="mh-inp-igg">IGG ID для автовыбора (если на почте несколько)</label>
+            <input id="mh-inp-igg" type="text" placeholder="Например: 1245564415 (запомнится сам после входа)" />
+          </div>
           <label id="mh-inp-main-wrap" class="mh-field-check">
             <input id="mh-inp-main" type="checkbox" />
             <span>👑 Основной аккаунт (получает карты и Таро — можно несколько)</span>
@@ -1041,6 +1049,8 @@
   const $inpEmail = editModal.querySelector('#mh-inp-email');
   const $inpPass = editModal.querySelector('#mh-inp-pass');
   const $inpPid = editModal.querySelector('#mh-inp-pid');
+  const $inpSrv = editModal.querySelector('#mh-inp-srv');
+  const $inpIgg = editModal.querySelector('#mh-inp-igg');
   const $inpMain = editModal.querySelector('#mh-inp-main');
   const $inpMainWrap = editModal.querySelector('#mh-inp-main-wrap');
   const $inpInactive = editModal.querySelector('#mh-inp-inactive');
@@ -1084,6 +1094,8 @@
     $inpPass.value = '';
     $inpPass.placeholder = acc ? 'Оставьте пустым, чтобы не менять пароль' : 'Пароль от аккаунта';
     if ($inpPid) $inpPid.value = acc ? (acc.playerId || '') : '';
+    if ($inpSrv) $inpSrv.value = acc && acc.serverId ? ('S' + String(acc.serverId).replace(/^s/i, '')) : '';
+    if ($inpIgg) $inpIgg.value = acc ? (acc.iggId || '') : '';
     if ($inpMain) $inpMain.checked = Boolean(acc && acc.isMain);
     if ($inpMainWrap) $inpMainWrap.style.display = supportsAutoPilot() ? 'flex' : 'none';
     if ($inpInactive) $inpInactive.checked = Boolean(acc && acc.isInactive);
@@ -1367,6 +1379,8 @@
     const email = $inpEmail.value.trim();
     const password = $inpPass.value;
     const playerId = $inpPid ? $inpPid.value.trim() : '';
+    const serverId = $inpSrv ? $inpSrv.value.trim().replace(/^s/i, '').replace(/[^0-9]/g, '') : '';
+    const iggId = $inpIgg ? $inpIgg.value.trim().replace(/[^0-9]/g, '') : '';
     const isMain = Boolean($inpMain && $inpMain.checked);
     const isInactive = Boolean($inpInactive && $inpInactive.checked);
     if (!email) {
@@ -1381,11 +1395,11 @@
       $inpPass.focus();
       return;
     }
-    post({ type: 'SAVE_ACCOUNT', id: editingId, label: label || email.split('@')[0], email, password, playerId, isMain, isInactive });
+    post({ type: 'SAVE_ACCOUNT', id: editingId, label: label || email.split('@')[0], email, password, playerId, serverId, iggId, isMain, isInactive });
     closeEdit();
   }
   editModal.querySelector('#mh-edit-save').onclick = submitEdit;
-  [$inpLabel, $inpEmail, $inpPass, $inpPid].forEach((inp) => {
+  [$inpLabel, $inpEmail, $inpPass, $inpPid, $inpSrv, $inpIgg].forEach((inp) => {
     if (!inp) return;
     inp.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') submitEdit();
@@ -1444,15 +1458,52 @@
     if (dropdownOpen) { dropdownOpen = false; $topMenu.classList.remove('open'); }
   });
 
+  let lastAutoServerHandledAt = 0;
+  function tryAutoSelectSavedServerDialog() {
+    if (state.isLoggedIn) return;
+    if (Date.now() - lastAutoServerHandledAt < 2500) return;
+    const active = (state.accounts || []).find((a) => a.id === state.activeId);
+    const srv = active && active.serverId ? String(active.serverId).replace(/[^0-9]/g, '') : '';
+    if (!srv) return;
+    const dlg = document.querySelector('.dialog-server');
+    if (!dlg) return;
+    const r = dlg.getBoundingClientRect();
+    const cs = getComputedStyle(dlg);
+    if (r.width <= 0 || r.height <= 0 || cs.display === 'none' || cs.visibility === 'hidden') return;
+
+    const rx = new RegExp('(?:Сервер|Server)\\s*[:：]?\\s*S?' + srv + '(?![0-9])', 'i');
+    const cands = Array.from(dlg.querySelectorAll('li, div, p, span, button')).filter((el) => {
+      const er = el.getBoundingClientRect();
+      if (er.width <= 0 || er.height <= 0) return false;
+      const t = (el.innerText || el.textContent || '').trim();
+      return t.length > 0 && t.length < 180 && rx.test(t);
+    });
+    if (cands.length === 0) return;
+    let row = cands[cands.length - 1];
+    if (row.parentElement && row.parentElement !== dlg && (row.parentElement.innerText || '').length < 180 && rx.test(row.parentElement.innerText || '')) {
+      row = row.parentElement;
+    }
+    lastAutoServerHandledAt = Date.now();
+    row.click();
+    setTimeout(() => {
+      const okBtn = Array.from(dlg.querySelectorAll('button, a, div, span')).find((el) => {
+        const er = el.getBoundingClientRect();
+        return er.width > 0 && er.height > 0 && /^(Подтвердить|Confirm|OK|Ок)$/i.test((el.innerText || el.textContent || '').trim());
+      });
+      if (okBtn) okBtn.click();
+    }, 260);
+  }
+
   // --- Host Bridge API ---
   window.__mhPcAccounts = {
-    version: '3.2.0',
+    version: '3.2.3',
     open: () => setModalOpen(true),
     close: () => setModalOpen(false),
     getAccounts: () => state.accounts || [],
     updateState: (next) => {
       state = { ...state, ...next };
       render();
+      tryAutoSelectSavedServerDialog();
       if (window.__mhAuto && typeof window.__mhAuto.setSavedAccounts === 'function') {
         window.__mhAuto.setSavedAccounts(state.accounts || []);
       }
@@ -1460,6 +1511,7 @@
     showToast: (text, kind, sticky) => showToast(text, kind, sticky),
   };
 
+  setInterval(tryAutoSelectSavedServerDialog, 1400);
   render();
   post({ type: 'PC_ACCOUNTS_READY' });
 })();
